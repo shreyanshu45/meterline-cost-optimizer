@@ -22,6 +22,7 @@ const blankLine = (): WorkloadLine => ({
 export default function Home() {
   const router = useRouter();
   const [lines, setLines] = useState<WorkloadLine[]>([blankLine()]);
+  const [workloadsHydrated, setWorkloadsHydrated] = useState(false);
   const [description, setDescription] = useState("");
   const [aiMessage, setAiMessage] = useState("");
   const [report, setReport] = useState<CostReport | null>(null);
@@ -40,10 +41,15 @@ export default function Home() {
           if (parsed.length > 0) setLines(parsed);
         } catch {}
       }
+      setWorkloadsHydrated(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
-  useEffect(() => { localStorage.setItem("meterline-workloads", JSON.stringify(lines)); }, [lines]);
+  useEffect(() => {
+    if (workloadsHydrated) {
+      window.localStorage.setItem("meterline-workloads", JSON.stringify(lines));
+    }
+  }, [lines, workloadsHydrated]);
 
   const update = (index:number, patch:Partial<WorkloadLine>) =>
     setLines((current) => current.map((line,i) => i === index ? {...line,...patch} : line));
