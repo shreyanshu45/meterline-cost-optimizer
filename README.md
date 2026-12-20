@@ -16,7 +16,7 @@ Meterline is a free web app that helps engineers and founders find cheaper model
 2. **Deterministic cost math:** model quality and prices are data; AI only extracts input.
 3. **Public report IDs:** reports omit email and company fields and use an Open Graph route.
 4. **Graceful AI fallback:** invalid JSON, timeout, missing key, and rate limits leave the manual form usable.
-5. **In-memory plus Supabase:** a report works locally and persists in Supabase when deployment variables are configured.
+5. **In-memory plus Firebase:** a report works locally and persists in Firestore when the service-account environment variable is configured.
 
 ## Quick start
 
@@ -39,8 +39,7 @@ Environment variables:
 
 - `GEMINI_API_KEY`: server-only Google AI Studio key for plain-English intake.
 - `GEMINI_INTAKE_MODEL`: optional; defaults to `gemini-2.5-flash`.
-- `SUPABASE_URL`: optional; report persistence endpoint.
-- `SUPABASE_SERVICE_ROLE_KEY`: server-only key for the `reports` table.
+- `FIREBASE_SERVICE_ACCOUNT_PATH`: server-only absolute path to the Firebase Admin service-account JSON.
 - `RESEND_API_KEY`: optional transactional email key.
 - `RESEND_FROM`: optional verified sender.
 - `NEXT_PUBLIC_APP_URL`: public deployment URL.

@@ -11,7 +11,7 @@ flowchart LR
   R --> P[/r/:id public page]
   R --> O[/api/og/:id]
   F -->|Email + report| L[/api/reports]
-  L --> S[Supabase / memory]
+  L --> S[Firebase Firestore / memory]
   L --> M[Resend]
 ```
 
@@ -29,4 +29,4 @@ The Gemini SDK is called only inside `/api/intake` with the API key held in serv
 
 ## Scaling to 10,000 reports/day
 
-Move report storage to one Supabase Postgres table with UUID indexes and RLS; cache public report reads; add CDN caching for OG images; queue transactional email; add Redis for distributed rate limits and LLM spend accounting; and make the Gemini intake call asynchronous or configurable for provider failover.
+Move report storage to one Firestore collection with indexed report IDs; cache public report reads; add CDN caching for OG images; queue transactional email; add Redis for distributed rate limits and LLM spend accounting; and make the Gemini intake call asynchronous or configurable for provider failover.

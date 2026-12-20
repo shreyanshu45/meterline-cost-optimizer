@@ -19,17 +19,56 @@ async function readLocalReport(id: string) {
   }
 }
 
+async function getFirebaseDb() {
+  const credentialPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+  if (!credentialPath) return undefined;
+  const { existsSync } = await import("node:fs");
+  if (!existsSync(credentialPath)) return undefined;
+  const [{ cert, getApps, initializeApp }, { getFirestore }] = await Promise.all([
+    import("firebase-admin/app"),
+    import("firebase-admin/firestore"),
+  ]);
+  if (getApps().length === 0) {
+    initializeApp({ credential: cert(credentialPath) });
+  }
+  return getFirestore();
+}
+
 export async function saveReport(report: CostReport) {
   memory.set(report.id, report);
   await saveLocalReport(report);
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (url && key) {
-    await fetch(`${url}/rest/v1/reports`, {
-      method: "POST",
-      headers: { apikey:key, Authorization:`Bearer ${key}`, "Content-Type":"application/json", Prefer:"return=minimal" },
-      body: JSON.stringify({ id: report.id, public_report: report }),
+  const db = await getFirebaseDb();
+  if (!db) return false;
+  try {
+    await db.collection("reports").doc(report.id).set({
+      public_report: report,
+      created_at: new Date().toISOString(),
     });
+    return true;
+  } catch (error) {
+    console.error("Firebase report save failed", error);
+    return false;
+  }
+}
+
+export async function saveLead(lead: {
+  email:string;
+  company?:string;
+  role?:string;
+  spendBand?:string;
+  reportId:string;
+}) {
+  const db = await getFirebaseDb();
+  if (!db) return false;
+  try {
+    await db.collection("leads").add({
+      ...lead,
+      created_at: new Date().toISOString(),
+    });
+    return true;
+  } catch (error) {
+    console.error("Firebase lead save failed", error);
+    return false;
   }
 }
 
@@ -40,14 +79,10 @@ export async function getReport(id: string) {
     memory.set(id, localReport);
     return localReport;
   }
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return undefined;
-  const response = await fetch(`${url}/rest/v1/reports?id=eq.${encodeURIComponent(id)}&select=public_report`, {
-    headers: { apikey:key, Authorization:`Bearer ${key}` },
-  });
-  if (!response.ok) return undefined;
-  const rows = await response.json();
-  return rows[0]?.public_report as CostReport | undefined;
+  const db = await getFirebaseDb();
+  if (!db) return undefined;
+  const snapshot = await db.collection("reports").doc(id).get();
+  if (!snapshot.exists) return undefined;
+  return snapshot.data()?.public_report as CostReport | undefined;
 }
 

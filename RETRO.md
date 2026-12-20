@@ -19,7 +19,7 @@ I used GitHub Copilot in VS Code to scaffold, reason about the cost engine, crea
 ## 5. Self-rating
 
 - **Discipline: 7/10.** The initial implementation and documentation began immediately, but the build is not yet complete across an entire six-day calendar.
-- **Code quality: 8/10.** The core is typed and tested, while external Supabase and email configuration remain deployment tasks.
+- **Code quality: 8/10.** The core is typed and tested, while external Firebase and email configuration remain deployment tasks.
 - **Design sense: 7/10.** The main flows are clear and responsive, but screenshot and visual QA remain.
 - **Problem-solving: 8/10.** The app separates AI extraction from auditable calculations and handles AI failure.
 - **Product thinking: 8/10.** The public report, lead capture, high-savings CTA, honest low-savings state, and growth loop are explicit.

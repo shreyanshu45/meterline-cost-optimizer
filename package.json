@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
+    "@opentelemetry/api": "^1.10.0",
+    "firebase-admin": "^14.7.0",
     "next": "16.5.3",
     "openai": "^7.80.0",
     "react": "19.3.1",

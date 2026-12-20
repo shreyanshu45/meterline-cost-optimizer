@@ -31,6 +31,7 @@ export default function Home() {
   const [role, setRole] = useState("");
   const [spendBand, setSpendBand] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -72,8 +73,18 @@ export default function Home() {
   const save = async () => {
     if (!report || !email) return;
     setSaving(true);
-    await fetch("/api/reports", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ report,email,company,role,spendBand }) });
+    setSaveError("");
+    const response = await fetch("/api/reports", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ report,email,company,role,spendBand }),
+    });
+    const data = await response.json().catch(() => ({ error:"Could not save the report." }));
     setSaving(false);
+    if (!response.ok) {
+      setSaveError(data.error || "Could not save the report.");
+      return;
+    }
     router.push(`/r/${report.id}`);
   };
 
@@ -157,6 +168,7 @@ export default function Home() {
               <select aria-label="Monthly LLM spend" className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white" value={spendBand} onChange={(e)=>setSpendBand(e.target.value)}><option className="bg-slate-900 text-white" value="">Monthly LLM spend band</option><option className="bg-slate-900 text-white">Under $500</option><option className="bg-slate-900 text-white">$500–$2,000</option><option className="bg-slate-900 text-white">$2,000–$10,000</option><option className="bg-slate-900 text-white">$10,000+</option></select>
             </div>
             <button type="button" disabled={!email||saving} onClick={save} className="mt-4 rounded-xl bg-indigo-500 px-5 py-3 font-bold disabled:opacity-50">{saving?"Saving…":"Save report"}</button>
+            {saveError && <p role="alert" className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">{saveError}</p>}
           </div>
         </section>
       )}
