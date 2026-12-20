@@ -7,8 +7,13 @@ import path from "node:path";
 const localReportDirectory = path.join(process.cwd(), ".data", "reports");
 
 async function saveLocalReport(report: CostReport) {
-  await mkdir(localReportDirectory, { recursive:true });
-  await writeFile(path.join(localReportDirectory, `${report.id}.json`), JSON.stringify(report), "utf8");
+  try {
+    await mkdir(localReportDirectory, { recursive:true });
+    await writeFile(path.join(localReportDirectory, `${report.id}.json`), JSON.stringify(report), "utf8");
+  } catch {
+    return false;
+  }
+  return true;
 }
 
 async function readLocalReport(id: string) {
@@ -20,26 +25,36 @@ async function readLocalReport(id: string) {
 }
 
 async function getFirebaseDb() {
-  const credentialJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  const credentialPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
-  const [{ cert, getApps, initializeApp }, { getFirestore }] = await Promise.all([
-    import("firebase-admin/app"),
-    import("firebase-admin/firestore"),
-  ]);
-  let credential;
-  if (credentialJson) {
-    credential = cert(JSON.parse(credentialJson));
-  } else if (credentialPath) {
-    const { existsSync } = await import("node:fs");
-    if (!existsSync(credentialPath)) return undefined;
-    credential = cert(credentialPath);
-  } else {
+  try {
+    const credentialJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    const credentialPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+    const [{ cert, getApps, initializeApp }, { getFirestore }] = await Promise.all([
+      import("firebase-admin/app"),
+      import("firebase-admin/firestore"),
+    ]);
+    let credential;
+    if (credentialJson) {
+      let parsed;
+      try {
+        parsed = JSON.parse(credentialJson);
+      } catch {
+        return undefined;
+      }
+      if (!parsed.project_id || !parsed.client_email || !parsed.private_key) return undefined;
+      credential = cert(parsed);
+    } else if (credentialPath) {
+      const { existsSync } = await import("node:fs");
+      if (!existsSync(credentialPath)) return undefined;
+      credential = cert(credentialPath);
+    } else {
+      return undefined;
+    }
+    if (getApps().length === 0) initializeApp({ credential });
+    return getFirestore();
+  } catch (error) {
+    console.error("Firebase initialization failed", error);
     return undefined;
   }
-  if (getApps().length === 0) {
-    initializeApp({ credential });
-  }
-  return getFirestore();
 }
 
 export async function saveReport(report: CostReport) {
