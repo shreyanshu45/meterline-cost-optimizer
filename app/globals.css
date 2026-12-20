@@ -1,19 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #080d1a;
+  --foreground: #f8fafc;
 }
 
 * { box-sizing: border-box; }
 html { background: var(--background); }
-body { margin: 0; background: var(--background); color: var(--foreground); }
+body {
+  margin: 0;
+  min-width: 320px;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(99,102,241,.18), transparent 24rem),
+    radial-gradient(circle at 88% 18%, rgba(34,211,238,.10), transparent 22rem),
+    linear-gradient(145deg, #080d1a 0%, #0b1120 55%, #080d1a 100%);
+  color: var(--foreground);
+  color-scheme: dark;
+}
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
+
+input,
+textarea {
+  color: #f8fafc;
+  background: #111827;
+  border-color: #26324a;
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder { color: #7f8ba3; }
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #818cf8 !important;
+  box-shadow: 0 0 0 3px rgba(129,140,248,.14);
+  outline: none;
+}
 
 select,
 select option {
   color: #fff;
   background: #0f172a;
   color-scheme: dark;
+}
+
+.glass-panel {
+  border: 1px solid rgba(148,163,184,.16);
+  background: linear-gradient(145deg, rgba(17,24,39,.92), rgba(15,23,42,.72));
+  box-shadow: 0 24px 70px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.025);
+  backdrop-filter: blur(18px);
 }
