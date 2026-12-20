@@ -20,16 +20,24 @@ async function readLocalReport(id: string) {
 }
 
 async function getFirebaseDb() {
+  const credentialJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   const credentialPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
-  if (!credentialPath) return undefined;
-  const { existsSync } = await import("node:fs");
-  if (!existsSync(credentialPath)) return undefined;
   const [{ cert, getApps, initializeApp }, { getFirestore }] = await Promise.all([
     import("firebase-admin/app"),
     import("firebase-admin/firestore"),
   ]);
+  let credential;
+  if (credentialJson) {
+    credential = cert(JSON.parse(credentialJson));
+  } else if (credentialPath) {
+    const { existsSync } = await import("node:fs");
+    if (!existsSync(credentialPath)) return undefined;
+    credential = cert(credentialPath);
+  } else {
+    return undefined;
+  }
   if (getApps().length === 0) {
-    initializeApp({ credential: cert(credentialPath) });
+    initializeApp({ credential });
   }
   return getFirestore();
 }
