@@ -44,4 +44,6 @@ Environment variables:
 - `RESEND_FROM`: optional verified sender.
 - `NEXT_PUBLIC_APP_URL`: public deployment URL.
 
-Deploy on Vercel, set these variables in the deployment settings, and keep every secret server-only. The live URL will be added here after deployment.
+Deploy on Vercel, set these variables in the deployment settings, and keep every secret server-only.
+
+Live deployed URL: https://meterlens.vercel.app
