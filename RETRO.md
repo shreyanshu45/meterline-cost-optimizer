@@ -14,7 +14,7 @@ An early version was likely to answer with natural prose and guessed model names
 
 ## 4. AI coding tools
 
-I used GitHub Copilot in VS Code to scaffold, reason about the cost engine, create tests, and produce documentation. I did not trust it with published prices or quality rankings; I checked external official pages and kept those values auditable. It was wrong once in suggesting that a Next.js package script could use shell `&&` chaining in a Windows PowerShell context. I caught that and replaced it with compatible commands. I also kept AI out of deterministic cost and recommendation math.
+I used GitHub Copilot in VS Code to scaffold, reason about the cost engine, create tests, and produce documentation. I did not trust it with published prices or quality rankings; I checked external official pages and kept those values auditable. It was wrong once in suggesting that a Next.js package script could use shell `&&` chaining in a Windows PowerShell context. I caught that and replaced it with compatible commands. I also kept AI out of deterministic cost and recommendation math. The required plain-English feature uses Google Gemini through a server route so it can run within a free-tier API account.
 
 ## 5. Self-rating
 
