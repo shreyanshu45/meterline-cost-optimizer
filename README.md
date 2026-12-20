@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meterline Cost Optimizer
 
-## Getting Started
+Meterline is a free web app that helps engineers and founders find cheaper model choices and missing pricing levers for their LLM workloads. It turns plain-English descriptions or structured usage estimates into an explainable, shareable cost report.
 
-First, run the development server:
+## Screenshots
+
+- Screenshot 1: workload intake — add once deployed.
+- Screenshot 2: cost report — add once deployed.
+- Screenshot 3: public share view — add once deployed.
+
+[Demo video](#) will be added after the deployed walkthrough is recorded.
+
+## Decisions
+
+1. **Next.js App Router:** server routes protect AI keys and generated reports while React provides a responsive form.
+2. **Deterministic cost math:** model quality and prices are data; AI only extracts input.
+3. **Public report IDs:** reports omit email and company fields and use an Open Graph route.
+4. **Graceful AI fallback:** invalid JSON, timeout, missing key, and rate limits leave the manual form usable.
+5. **In-memory plus Supabase:** a report works locally and persists in Supabase when deployment variables are configured.
+
+## Quick start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Environment variables:
 
-## Learn More
+- `OPENAI_API_KEY`: server-only OpenAI key for plain-English intake.
+- `OPENAI_INTAKE_MODEL`: optional; defaults to `gpt-5-nano`.
+- `SUPABASE_URL`: optional; report persistence endpoint.
+- `SUPABASE_SERVICE_ROLE_KEY`: server-only key for the `reports` table.
+- `RESEND_API_KEY`: optional transactional email key.
+- `RESEND_FROM`: optional verified sender.
+- `NEXT_PUBLIC_APP_URL`: public deployment URL.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy on Vercel, set these variables in the deployment settings, and keep every secret server-only. The live URL will be added here after deployment.
