@@ -10,4 +10,13 @@ describe("LLM intake schema", () => {
   it("rejects shares above one", () => expect(workloadSchema.safeParse({lines:[{...valid,batchShare:1.1}]}).success).toBe(false));
   it("rejects unsupported task types", () => expect(workloadSchema.safeParse({lines:[{...valid,taskType:"audio"}]}).success).toBe(false));
   it("requires at least one line", () => expect(workloadSchema.safeParse({lines:[]}).success).toBe(false));
+  it("rejects a model that does not belong to the provider", () => {
+    expect(workloadSchema.safeParse({lines:[{...valid,provider:"Anthropic",modelId:"gpt-5"}]}).success).toBe(false);
+  });
+  it("rejects unknown model ids", () => {
+    expect(workloadSchema.safeParse({lines:[{...valid,modelId:"made-up-model"}]}).success).toBe(false);
+  });
+  it("rejects extra fields in strict LLM output", () => {
+    expect(workloadSchema.safeParse({lines:[{...valid,unexpected:"value"}]}).success).toBe(false);
+  });
 });

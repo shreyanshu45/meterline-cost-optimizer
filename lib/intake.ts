@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { MODELS } from "./models";
 
-export const workloadSchema = z.object({
-  lines: z.array(z.object({
+export const workloadSchema = z.strictObject({
+  lines: z.array(z.strictObject({
     id: z.string().min(1).optional(),
     provider: z.enum(["OpenAI","Anthropic","Google","Mistral","DeepSeek","Groq"]),
     modelId: z.string().min(1),
@@ -13,6 +14,21 @@ export const workloadSchema = z.object({
     repeatedPrefixShare: z.number().min(0).max(1),
     batchShare: z.number().min(0).max(1),
     inferred: z.boolean().optional(),
+  }).superRefine((line, context) => {
+    const model = MODELS.find((candidate) => candidate.id === line.modelId);
+    if (!model) {
+      context.addIssue({
+        code:"custom",
+        path:["modelId"],
+        message:"Unknown model id.",
+      });
+    } else if (model.provider !== line.provider) {
+      context.addIssue({
+        code:"custom",
+        path:["provider"],
+        message:"Provider does not match model id.",
+      });
+    }
   })).min(1).max(10),
 });
 

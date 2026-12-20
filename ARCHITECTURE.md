@@ -25,7 +25,7 @@ TypeScript and Next.js were chosen for server routes, public share URLs, server-
 
 ## Cost and latency bounds
 
-The intake endpoint allows 10 requests per IP per minute, 4,000 input characters, a 12-second model timeout, and a hard $5 rolling-daily estimated spend cap. It fails to manual mode. The cost engine performs no network calls and is bounded by 10 workload lines.
+The Gemini SDK is called only inside `/api/intake` with the API key held in server environment variables. The endpoint allows 10 requests per IP per minute, rejects prompts over 4,000 characters, applies a 12-second timeout, and reserves $0.02 per call toward a hard $5 rolling-daily estimated spend cap. It rejects invalid or unknown model/provider combinations through Zod and fails back to manual mode. The cost engine performs no network calls and is bounded by 10 workload lines.
 
 ## Scaling to 10,000 reports/day
 
